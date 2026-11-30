@@ -1,24 +1,24 @@
 :root {
   color-scheme: light;
 
-  --paper: #f8f3e8;
-  --paper-2: #efe8d8;
-  --ink: #1d1914;
-  --ink-2: #5b5246;
-  --line: rgb(29 25 20 / 0.18);
-  --accent: #b23a12;
+  --paper: #f4f2ec;
+  --paper-2: #e7e4da;
+  --ink: #15181c;
+  --ink-2: #4b525b;
+  --line: rgb(21 24 28 / 0.16);
+  --accent: #2747c9;
 
   /* The strata, from topsoil down. */
-  --s1: #efe2c4;
-  --s1-ink: #1d1914;
-  --s2: #e6ab7c;
-  --s2-ink: #1f140c;
-  --s3: #9dbdb7;
-  --s3-ink: #16211f;
-  --s4: #6a5b4e;
-  --s4-ink: #fbf5e9;
-  --magma: #f28a55;
-  --magma-ink: #1f120a;
+  --s1: #e3dfd2;
+  --s1-ink: #15181c;
+  --s2: #e2b04a;
+  --s2-ink: #1d1606;
+  --s3: #6fa597;
+  --s3-ink: #0c1b18;
+  --s4: #23292f;
+  --s4-ink: #eef0ec;
+  --magma: #ff6a3d;
+  --magma-ink: #1f0b04;
 
   --display: 'Young Serif', Georgia, serif;
   --body: 'Instrument Sans Variable', system-ui, sans-serif;
@@ -139,25 +139,25 @@ a {
 .tone-1 {
   --band: var(--s1);
   --band-ink: var(--s1-ink);
-  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='%231d1914' opacity='.17'%3E%3Ccircle cx='6' cy='9' r='1.1'/%3E%3Ccircle cx='28' cy='5' r='.8'/%3E%3Ccircle cx='18' cy='23' r='1.2'/%3E%3Ccircle cx='37' cy='32' r='1'/%3E%3Ccircle cx='9' cy='37' r='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='%2315181c' opacity='.17'%3E%3Ccircle cx='6' cy='9' r='1.1'/%3E%3Ccircle cx='28' cy='5' r='.8'/%3E%3Ccircle cx='18' cy='23' r='1.2'/%3E%3Ccircle cx='37' cy='32' r='1'/%3E%3Ccircle cx='9' cy='37' r='.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .tone-2 {
   --band: var(--s2);
   --band-ink: var(--s2-ink);
-  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cg stroke='%23170f09' stroke-width='1.2' opacity='.17'%3E%3Cpath d='M4 8h24M36 8h12M16 24h28M52 24h10'/%3E%3C/g%3E%3C/svg%3E");
+  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cg stroke='%231d1606' stroke-width='1.2' opacity='.17'%3E%3Cpath d='M4 8h24M36 8h12M16 24h28M52 24h10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .tone-3 {
   --band: var(--s3);
   --band-ink: var(--s3-ink);
-  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='40'%3E%3Cg fill='none' stroke='%2316211f' stroke-width='1' opacity='.1'%3E%3Cpath d='M0 0h72M0 20h72M18 0v20M54 0v20M36 20v20M0 20v20M72 20v20'/%3E%3C/g%3E%3C/svg%3E");
+  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='40'%3E%3Cg fill='none' stroke='%230c1b18' stroke-width='1' opacity='.1'%3E%3Cpath d='M0 0h72M0 20h72M18 0v20M54 0v20M36 20v20M0 20v20M72 20v20'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .tone-4 {
   --band: var(--s4);
   --band-ink: var(--s4-ink);
-  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23e9dfcb' stroke-width='1.1' opacity='.13'%3E%3Cpath d='M8 12l5 7 5-7M38 8l5 7 5-7M22 38l5 7 5-7M50 42l5 7 5-7'/%3E%3C/g%3E%3C/svg%3E");
+  --litho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23eef0ec' stroke-width='1.1' opacity='.13'%3E%3Cpath d='M8 12l5 7 5-7M38 8l5 7 5-7M22 38l5 7 5-7M50 42l5 7 5-7'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .stratum {
