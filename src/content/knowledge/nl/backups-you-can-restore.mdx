@@ -1,0 +1,88 @@
+---
+title: Een backup telt pas als je hem hebt teruggezet
+description: Backups maken is makkelijk, erop vertrouwen ook. Het gaat erom of je de juiste versie snel terugkrijgt als er iets mis is gegaan.
+date: 2026-12-07
+track: software
+offer: care
+---
+
+Bij mijn werkgever heb ik een eigen backupsysteem gebouwd. Het bewaart inmiddels meer dan 4 TB in de S3-compatibele Object Storage van Hetzner. Het maakt backups van bijna alles: databaseservers, vhost-setups, ons eigen versiebeheersysteem en ticketsysteem en wat eigenaardige maatwerksoftware die nergens anders in past.
+
+De backups zelf zijn niet het interessante deel. Het terugzetten wel. En wat ik in de praktijk terugzet, ziet er anders uit dan de meeste mensen zich bij backups voorstellen.
+
+## Hoe terugzetten er in de praktijk uitziet
+
+Bij terugzetten denken mensen aan een ramp: een kapotte schijf, een afgebrande server, ransomware. Dat gebeurt, en je moet erop voorbereid zijn. Maar de meeste keren dat ik iets terugzet, gaat het om iets kleiners:
+
+- **De software van een klant terugdraaien** nadat een wijziging van henzelf iets kapot heeft gemaakt.
+- **Een kopie van een WordPress-site ophalen van vóór de hack.**
+
+Voor geen van beide heb je de laatste backup nodig. Je hebt een oudere nodig, van een bepaald moment, en die moet je snel kunnen vinden. Dat bepaalt hoe je het hele systeem inricht.
+
+## 1. Leg per systeem vast wat er in de backup moet
+
+Geen twee systemen maak je op dezelfde manier een backup van. Een map met uploads kun je gewoon kopiëren. Een database niet: kopieer je de bestanden van een draaiende database, dan heb je mogelijk een backup die niet opstart. Sommige applicaties, zoals een versiebeheersysteem, hebben een eigen backupcommando, en dat moet je ook gebruiken.
+
+In mijn systeem krijgt elke server daarom een configuratiebestand waarin staat wat er in de backup moet. Dat kan een set mappen zijn, met wildcards, of een commando waarvan de uitvoer de backup wordt, zoals het eigen backupcommando van het versiebeheersysteem. Een nieuw systeem toevoegen betekent een configuratie schrijven, geen nieuwe code.
+
+Welke tool je ook gebruikt, het principe is hetzelfde: bepaal per systeem hoe je een consistente kopie krijgt.
+
+- Voor MySQL en MariaDB geeft [`mysqldump --single-transaction`](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) een consistente dump van InnoDB-tabellen zonder de database te blokkeren.
+- Voor PostgreSQL doet [`pg_dump`](https://www.postgresql.org/docs/current/app-pgdump.html) hetzelfde.
+- Heeft een applicatie een eigen backuptool, gebruik die dan, en lees wat hij overslaat.
+
+Dat laatste zie je makkelijk over het hoofd. Ingebouwde backuptools slaan vaak configuratiebestanden en encryptiesleutels over. Zonder die bestanden kan een teruggezette applicatie delen van haar eigen database niet lezen. Daar kom je achter tijdens het terugzetten, en dat is het slechtste moment.
+
+## 2. Bewaar de juiste versies, niet alleen de laatste
+
+Bewaar je alleen de laatste paar nachten, dan kun je de fout van gisteren herstellen. Een hack die drie weken geleden begon niet.
+
+Bij gehackte websites maakt dat veel uit. Een aanvaller zit vaak al binnen lang voordat iemand het merkt. De site ziet er normaal uit, terwijl er een achterdeur in een pluginmap staat. Tegen de tijd dat je het ontdekt, zit die achterdeur ook in alle recente backups. Je hebt een versie van vóór de inbraak nodig, en die kan weken oud zijn.
+
+Met 4 TB kun je ook niet elke versie eeuwig bewaren, dus de bewaartermijnen moeten slim zijn. Een gangbare aanpak bewaart veel recente versies en steeds minder oudere: een paar weken elke dag, daarna één per week, daarna één per maand. Zo kun je ver terug zonder alles op te slaan.
+
+Stel de bewaartermijnen per systeem in. Een drukke webshop vraagt om een ander schema dan een interne wiki.
+
+## 3. Bewaar het ergens anders, en bescherm het tegen jezelf
+
+Een backup op dezelfde server als het origineel is geen backup. Gaat de server weg, dan zijn ze allebei weg. De bekende 3-2-1-regel zegt: drie kopieën van je data, op twee verschillende soorten opslag, waarvan één kopie op een andere locatie.
+
+Met object storage zoals die van Hetzner is die externe kopie goedkoop en eenvoudig. Maar denk na over wie de backups kan verwijderen. Ransomware en aanvallers gaan eerst achter de backups aan, want zonder backups moet je betalen. Als de server die de backups maakt ze ook kan verwijderen, kan een aanvaller op die server dat ook.
+
+Twee maatregelen helpen:
+
+- Geef de backupservers toegangsgegevens waarmee ze kunnen schrijven, maar niet verwijderen of overschrijven.
+- Zet [versiebeheer](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/protect-versioning/) of [Object Lock](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/protect-object-lock-retention/) aan op de bucket. In compliance-modus kan niemand een vergrendeld object verwijderen voordat de bewaartermijn voorbij is, ook jij niet.
+
+## 4. Oefen het terugzetten
+
+Een backup die je nooit hebt teruggezet, is een hoop. Dingen die pas bij het terugzetten blijken:
+
+- Een backuptaak die al maanden ongemerkt lege bestanden maakt.
+- Een dump die wel terug te zetten is, maar een database mist die later is toegevoegd.
+- Een ontbrekend geheim of configuratiebestand dat de ingebouwde backuptool oversloeg.
+- Terugzetten dat werkt, maar zo lang duurt dat de downtime onacceptabel is.
+
+Zet regelmatig bewust iets terug, in een aparte omgeving. Niet één bestand, maar een compleet systeem, en meet hoe lang het duurt. Schrijf de eerste keer elke stap op die je moest uitzoeken. Die lijst is je draaiboek voor als het echt dringend is.
+
+Maak van de kleine klussen, zoals een site terugdraaien, een routine. Als het snel gaat en je het kent, herstel je de fout van een klant binnen het uur, zonder stress.
+
+## 5. Wees voorzichtig met een gehackte site
+
+Een WordPress-site terugzetten naar vóór de hack is niet het einde van de klus. Het lek dat de aanvaller gebruikte, zit er nog steeds. Zet de schone kopie terug en werk WordPress, de plugins en het thema bij voordat de site weer online gaat. Verander alle wachtwoorden en sleutels, want die kunnen gestolen zijn.
+
+Vergelijk ook wat je terugzet met wat er stond. Dan zie je wat de aanvaller heeft veranderd, en soms hoe hij binnenkwam.
+
+## Een korte checklist
+
+Voor elk systeem waar je op leunt, wil ik op al deze vragen ja kunnen zeggen:
+
+- Is er een backupmethode die een consistente kopie maakt, inclusief configuratie en geheimen?
+- Kunnen we ver genoeg terug om een versie te vinden van vóór een aanval die weken onopgemerkt bleef?
+- Staat er minstens één kopie op een andere locatie?
+- Kan de server die de backup maakt hem níet verwijderen?
+- Hebben we onlangs een compleet systeem teruggezet, en weten we hoe lang dat duurt?
+- Merken we het als een backuptaak mislukt of niets oplevert?
+- Is er een uitgeschreven draaiboek voor terugzetten onder druk?
+
+Backups voelen pas belangrijk op de dag dat je er een nodig hebt. Op die dag telt maar één ding: of het terugzetten werkt.

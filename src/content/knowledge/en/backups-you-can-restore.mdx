@@ -1,0 +1,88 @@
+---
+title: A backup only counts once you've restored it
+description: Backups are easy to make and easy to trust. What matters is whether you can get back the right version, quickly, when something has gone wrong.
+date: 2026-12-07
+track: software
+offer: care
+---
+
+At my employer I built a custom backup system. It now holds more than 4 TB in Hetzner's S3-compatible Object Storage. It backs up almost anything: database servers, vhost setups, our own version control system and ticket system, and some odd custom software that fits nowhere else.
+
+The backups themselves aren't the interesting part. The restores are. And the restores I actually do look different from what most people picture when they think about backups.
+
+## What restores look like in practice
+
+When people think of a restore, they think of a disaster: a dead disk, a burnt-out server, ransomware. Those happen, and you have to be ready for them. But most of my restores are much smaller:
+
+- **Rolling back a customer's software** after a change they made broke something.
+- **Getting a copy of a WordPress site from before it was compromised.**
+
+Neither needs the latest backup. Both need an older one, from a specific moment, and you need to find it quickly. That changes how you design the whole system.
+
+## 1. Describe what to back up, per system
+
+No two systems back up the same way. A folder of uploads can simply be copied. A database can't: copying the files of a running database can give you a backup that won't start. Some applications, such as a version control system, come with their own backup command, and you should use it.
+
+So in my system every server gets a configuration file that describes what to back up. That can be a set of directories, with wildcards, or a command whose output becomes the backup, such as the version control system's own backup command. Adding a new system means writing a configuration, not writing new code.
+
+Whatever tool you use, the principle is the same: per system, decide how to get a consistent copy.
+
+- For MySQL and MariaDB, [`mysqldump --single-transaction`](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) gives a consistent dump of InnoDB tables without locking the database.
+- For PostgreSQL, [`pg_dump`](https://www.postgresql.org/docs/current/app-pgdump.html) does the same.
+- For applications with their own backup tool, use that tool, and read what it leaves out.
+
+That last point is easy to miss. Built-in backup tools often leave out configuration files and encryption keys. Without those, a restored application may not be able to read parts of its own database. You find that out during a restore, which is the worst moment to learn it.
+
+## 2. Keep the right versions, not just the latest
+
+If you only keep the last few nights, you can recover from yesterday's mistake. You can't recover from a hack that started three weeks ago.
+
+That matters a lot for compromised websites. An attacker often gets in well before anyone notices. The site looks normal, while a backdoor sits in a plugin folder. By the time you find it, all recent backups contain the backdoor too. You need a version from before the break-in, and that may be weeks old.
+
+At 4 TB you can't keep every version forever either, so retention has to be smart. A common approach keeps many recent versions and gradually fewer older ones: every day for a few weeks, then one per week, then one per month. That way you can go back far without storing everything.
+
+Set retention per system. A busy webshop needs a different scheme than an internal wiki.
+
+## 3. Store it somewhere else, and protect it from yourself
+
+A backup on the same server as the original isn't a backup. If the server goes, both go. The familiar 3-2-1 rule says: three copies of your data, on two different types of storage, with one copy offsite.
+
+Object storage such as Hetzner's makes the offsite copy cheap and easy. But think about who can delete the backups. Ransomware and attackers go for backups first, because without them you have to pay. If the server that makes the backups can also delete them, an attacker on that server can too.
+
+Two measures help here:
+
+- Give the backup servers credentials that can write, but not delete or overwrite.
+- Use [versioning](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/protect-versioning/) or [Object Lock](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/protect-object-lock-retention/) on the bucket. In compliance mode, nobody can remove a locked object before its retention period ends, not even you.
+
+## 4. Practise the restore
+
+A backup you've never restored is a hope. Things that only show up during a restore:
+
+- A backup job that has quietly produced empty files for months.
+- A dump that restores, but misses one database that was added later.
+- A missing secret or configuration file that the built-in backup tool skipped.
+- A restore that works, but takes so long that the downtime is unacceptable.
+
+Restore regularly, on purpose, to a separate environment. Not just one file, but a complete system, and time how long it takes. The first time, write down every step you had to work out. That list is your runbook for when it's urgent.
+
+For the small restores, such as rolling back a site, make it a routine. If it's quick and familiar, you can fix a customer's mistake within the hour without stress.
+
+## 5. Be careful restoring a compromised site
+
+Restoring a WordPress site from before the hack is not the end of the job. The hole the attacker used is still there. Restore the clean copy, then update WordPress, its plugins and theme before you put it back online. Change all passwords and keys, because they may have been stolen.
+
+And compare what you restore with what was there. That tells you what the attacker changed, and sometimes how they got in.
+
+## A short checklist
+
+For every system you depend on, I'd want a yes to all of these:
+
+- Is there a backup method that gives a consistent copy, including configuration and secrets?
+- Can we go back far enough to get a version from before an attack that went unnoticed for weeks?
+- Is at least one copy stored offsite?
+- Can the server that makes the backup not delete it?
+- Have we restored a complete system recently, and do we know how long it takes?
+- Do we notice when a backup job fails or produces nothing?
+- Is there a written runbook for a restore under pressure?
+
+Backups don't feel important until the day you need one. On that day, the only thing that counts is whether the restore works.
